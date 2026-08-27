@@ -12,10 +12,13 @@
 
 用法：
   python3 tools/cli.py bazi   --calendar solar --datetime "1992-03-18 09:20" --gender male --birthplace 北京
-  python3 tools/cli.py ziwei  --calendar solar --datetime "1992-03-18 09:20" --gender male
+  python3 tools/cli.py ziwei  --calendar solar --datetime "1992-03-18 09:20" --gender male --birthplace 北京
   python3 tools/cli.py liuyao --number 618 --timestamp "2026-08-26 14:05:00"
   python3 tools/cli.py taisui --shengxiao 马 --target-year 2026
   python3 tools/cli.py taisui --birth-year 1990 --target-year 2026
+
+`--birthplace` 对 bazi / ziwei 都生效且共用同一份经度表（tools/solar_time.py），
+双盘印证时两条命令传同一个出生地即可，两盘时辰口径自动一致。
 
 失败即非零退出并把原因打到 stderr（如缺 sxtwl），调用方据此按 skill 降级红线
 改用 references 典籍表格 + LLM 推理兜底，不要静默当成算不出来。
@@ -65,7 +68,11 @@ def _run(args):
     if args.module == "bazi":
         ns = _load("bazi_paipan.py")
         return ns["compute_bazi"](
-            args.calendar, args.datetime, args.gender, args.birthplace, args.leap_month
+            args.calendar,
+            args.datetime,
+            gender=args.gender,
+            birthplace=args.birthplace,
+            is_leap_month=args.leap_month,
         )
 
     if args.module == "ziwei":
@@ -75,7 +82,13 @@ def _run(args):
                 "请按 skill C 模块降级用 bazi 先出结果，不要硬编时辰凑盘。"
             )
         ns = _load("ziwei_paipan.py")
-        return ns["compute_ziwei"](args.calendar, args.datetime, args.gender, args.leap_month)
+        return ns["compute_ziwei"](
+            args.calendar,
+            args.datetime,
+            gender=args.gender,
+            is_leap_month=args.leap_month,
+            birthplace=args.birthplace,
+        )
 
     if args.module == "liuyao":
         ns = _load("liuyao_qigua.py")
@@ -105,7 +118,7 @@ def main():
     p.add_argument("--calendar", default="solar", choices=["solar", "lunar"], help="历法，默认阳历")
     p.add_argument("--datetime", dest="datetime", help="生辰 'YYYY-MM-DD' 或 'YYYY-MM-DD HH:MM'")
     p.add_argument("--gender", choices=["male", "female"], help="性别，缺则不排大运")
-    p.add_argument("--birthplace", help="出生地，缺则无真太阳时校正")
+    p.add_argument("--birthplace", help="出生地，用于真太阳时校正（bazi/ziwei 共用），缺则不校正")
     p.add_argument("--leap-month", dest="leap_month", action="store_true", help="农历闰月")
     p.add_argument("--number", type=int, help="六爻所报数字，缺则时间起卦")
     p.add_argument("--timestamp", help="六爻提交时刻 'YYYY-MM-DD HH:MM:SS'")

@@ -72,16 +72,16 @@ pip install sxtwl
 ```bash
 python3 tools/cli.py bazi   --calendar solar --datetime "1992-03-18 09:20" --gender male --birthplace 北京
 python3 tools/cli.py bazi   --calendar lunar --datetime "1993-08-20 08:30" --gender female
-python3 tools/cli.py ziwei  --calendar solar --datetime "1992-03-18 09:20" --gender male
+python3 tools/cli.py ziwei  --calendar solar --datetime "1992-03-18 09:20" --gender male --birthplace 北京
 python3 tools/cli.py liuyao --number 618 --timestamp "2026-08-27 14:05:00"
 python3 tools/cli.py taisui --shengxiao 马 --target-year 2026
 ```
 
-`bazi` 输出含四柱（天干地支/藏干/十神/纳音/空亡）、五行统计、身强弱打分、用神候选、神煞、起运岁数与大运流年序列。`--birthplace` 会自动做真太阳时校正；缺 `--gender` 则不排大运，缺时辰则只排三柱——都按缺项降级，不报错。
+`bazi` 输出含四柱（天干地支/藏干/十神/纳音/空亡）、五行统计、身强弱打分、用神候选、神煞、起运岁数与大运流年序列。`--birthplace` 对 `bazi` 与 `ziwei` 都生效、共用同一份经度表做真太阳时校正；缺 `--gender` 则不排大运，缺时辰则只排三柱——都按缺项降级，不报错。
 
 失败一律非零退出并把原因写到 stderr（缺 `sxtwl`、日期格式错、紫微缺时辰等）。
 
-> 注意：`tools/` 下 4 个 `*_paipan.py` 文件顶层带框架的 `@tool` 装饰器，直接 `python3 bazi_paipan.py` 会 `NameError: tool`。**`cli.py` 是唯一的命令行入口**，它提供 `tool`/`ToolResult` 的最小 shim 后调用其中的 `compute_*()` 纯函数。
+> 注意：`tools/` 下 4 个 `*_paipan.py`／`*_qigua.py`／`taisui.py` 文件顶层带框架的 `@tool` 装饰器，直接 `python3 bazi_paipan.py` 会 `NameError: tool`。**`cli.py` 是唯一的命令行入口**，它提供 `tool`/`ToolResult` 的最小 shim 后调用其中的 `compute_*()` 纯函数。`solar_time.py` 是普通模块（无 `@tool`），由八字与紫微两个引擎共同加载。
 
 ## 两条排盘路径
 
@@ -119,6 +119,7 @@ tools/                      # 确定性排盘计算引擎
   ziwei_paipan.py           #   紫微定盘安星
   liuyao_qigua.py           #   六爻起卦装卦
   taisui.py                 #   生肖流年太岁
+  solar_time.py             #   真太阳时校正 + 360+ 城市经度表（八字/紫微共用，保证口径同源）
 card-renderer/              # 卡片渲染
   skeleton.html             #   骨架：完整 CSS + 外壳 + 11 个内容占位符
   README.md                 #   完整渲染规格（改骨架/配色时才需要读）
@@ -146,8 +147,8 @@ card-renderer/              # 卡片渲染
 
 ## 已知限制
 
-- `ziwei_paipan.py` **不接受出生地、不做真太阳时校正**，而 `bazi` 传 `--birthplace` 会校正。做双盘印证时须先跑 `bazi` 拿 `true_solar_time`，再把校正后的时间喂给 `ziwei`，否则两盘时辰口径不一致——西部省份或出生时刻贴近时辰交界的命例会导致命宫/身宫/五行局全变。实测对比见 `references/cross-validation.md` 第七部分。
-- `bazi_paipan.py` 的 `CITY_LONGITUDE` 只覆盖主要城市，生僻地名无经度则跳过真太阳时校正（不报错，`true_solar_time` 返回 null）。
+- 真太阳时校正未含**均时差**（equation of time，全年 ±16 分钟内）。只按经度与 120°E 的时差粗校，出生时刻正压时辰交界 ±16 分钟内的命例可能差一个时辰。
+- `solar_time.py` 的 `CITY_LONGITUDE` 覆盖 360+ 个地级及以上城市，乡镇级生僻地名查不到经度则跳过校正（不报错，`true_solar_time` 返回 null）。
 - 六爻**世应爻**用八宫简化定位，完整八宫游魂归魂表待补。
 - 底图为 JPEG（1152×2048），卡片渲染宽度 392px，约 2.9x 像素密度。
 

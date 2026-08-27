@@ -1,14 +1,16 @@
 """紫微斗数排盘工具（ZiweiPaipan）。
 
 框架原生 @tool，纯本地计算（无第三方库依赖，无网络）。
-输入生辰（时辰必填）+ 性别，返回命宫/身宫、五行局、十二宫十四主星与辅佐煞星、四化落宫、大限方向。
+输入生辰（时辰必填）+ 性别 + 出生地（可选），返回命宫/身宫、五行局、十二宫十四主星与辅佐煞星、四化落宫、大限方向。
 
 数据来源：ziwei-fengshui-dream.md（定盘步骤：定命宫→五行局→安紫微星系与天府星系）、
 ziwei-zhuxing.md（14 主星象义、四化口诀）。tool 返回命盘结构，星曜象义由 LLM 依 reference 解读。
 
 时辰是紫微硬依赖：无时辰无法定命宫 → tool 报错要求补时辰，skill 侧降级走 BaziPaipan。
+出生地非必填，但传了会先做真太阳时校正再定时辰——经度表与算法都在同目录 solar_time.py，
+与 bazi_paipan.py 共用一份，双盘印证时两边传同一个出生地即可保证时辰口径一致。
 
-用法：有 shell 时走 `python3 tools/cli.py ziwei --datetime "1992-03-18 09:20" --gender male`
+用法：有 shell 时走 `python3 tools/cli.py ziwei --datetime "1992-03-18 09:20" --gender male --birthplace 北京`
 （本文件顶层有 @tool 装饰器，不能直接 `python3 ziwei_paipan.py` 运行）；
 框架原生则放入 @tool / ToolResult 已注入的工具目录，若未注入在顶部补：
     from <框架路径> import tool, ToolResult
@@ -197,8 +199,28 @@ def _place_aux_stars(year_gan, year_zhi, lunar_month, hour_zhi_idx):
     return aux
 
 
-def compute_ziwei(calendar, dt_str, gender=None, is_leap_month=False):
-    """紫微排盘（需时辰）。依赖 sxtwl 做农历换算与生年干支。"""
+def _load_solar_time():
+    """按路径加载同目录的 solar_time.py（与 bazi_paipan.py 共用经度表，保证两盘口径同源）。"""
+    import importlib.util
+    import os
+
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "solar_time.py")
+    spec = importlib.util.spec_from_file_location("_mingli_solar_time", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+_SOLAR = _load_solar_time()
+
+
+def compute_ziwei(calendar, dt_str, gender=None, is_leap_month=False, birthplace=None):
+    """紫微排盘（需时辰）。依赖 sxtwl 做农历换算与生年干支。
+
+    传 birthplace 则先做真太阳时校正再定时辰支——与 bazi 同一份经度表、同一套算法，
+    双盘印证时两边传同一个出生地即可，无需手工把 bazi 的 true_solar_time 再喂进来。
+    校正可能跨日（如子时前后），跨日会同步调整农历日，否则紫微星落宫会错。
+    """
     import sxtwl
 
     s = dt_str.strip().replace("/", "-").replace("T", " ")
@@ -206,17 +228,25 @@ def compute_ziwei(calendar, dt_str, gender=None, is_leap_month=False):
     y, m, d = (int(x) for x in date_part.split("-"))
     hm = time_part.strip().split(":")
     hour = int(hm[0])
+    minute = int(hm[1]) if len(hm) > 1 else 0
+
+    # 农历入参先换成阳历，再做校正——校正可能跨日，只有阳历日期才能安全地 ±1 天
+    if calendar == "lunar":
+        ld = sxtwl.fromLunar(y, m, d, is_leap_month)
+        y, m, d = ld.getSolarYear(), ld.getSolarMonth(), ld.getSolarDay()
+
+    in_y, in_m, in_d = y, m, d   # 入参阳历日期，用于回显跨日
+
+    # 真太阳时校正（有出生地且查得到经度时）；跨日会同步平移日期，否则紫微星落宫会错一天
+    y, m, d, hour, minute, tst_note = _SOLAR.correct_datetime(y, m, d, hour, minute, birthplace)
+    crossed_day = (y, m, d) != (in_y, in_m, in_d)
+
     hour_zhi_idx = ((hour + 1) // 2) % 12
 
     # 取农历月日（紫微用农历）
-    if calendar == "solar":
-        day = sxtwl.fromSolar(y, m, d)
-        lunar_month = day.getLunarMonth()
-        lunar_day = day.getLunarDay()
-    else:
-        day = sxtwl.fromLunar(y, m, d, is_leap_month)
-        lunar_month = m
-        lunar_day = d
+    day = sxtwl.fromSolar(y, m, d)
+    lunar_month = day.getLunarMonth()
+    lunar_day = day.getLunarDay()
 
     year_gan = TIANGAN[day.getYearGZ().tg]
 
@@ -264,9 +294,16 @@ def compute_ziwei(calendar, dt_str, gender=None, is_leap_month=False):
         "ziwei_at": DIZHI[ziwei_pos],
         "sihua": sihua,
         "daxian_direction": "顺行（阳男阴女）" if forward else "逆行（阴男阳女）",
+        "hour_zhi": DIZHI[hour_zhi_idx],
+        "true_solar_time": (
+            f"{hour:02d}:{minute:02d}（{tst_note}）"
+            + (f"，已跨日按阳历 {y:04d}-{m:02d}-{d:02d} 起盘" if crossed_day else "")
+            if tst_note else None
+        ),
         "twelve_palaces": palaces,
         "note": "命盘结构由 tool 定盘（十四主星 + 辅佐煞星：左辅右弼/文昌文曲/天魁天钺/禄存擎羊陀罗/火星铃星）；"
-                "星曜象义、三方四正张力、四化解读依 ziwei-zhuxing.md 由模型完成。",
+                "星曜象义、三方四正张力、四化解读依 ziwei-zhuxing.md 由模型完成。"
+                "传 birthplace 时时辰已按真太阳时校正，与 BaziPaipan 同源。",
     }
 
 
@@ -277,10 +314,12 @@ def GAN_YINYANG_yang(gan):
 @tool(
     name="ZiweiPaipan",
     description=(
-        "紫微斗数排盘：输入生辰（时辰必填）+ 性别，返回命宫/身宫、五行局、十二宫十四主星与辅佐煞星"
-        "（左辅右弼/文昌文曲/天魁天钺/禄存擎羊陀罗/火星铃星）布局、"
+        "紫微斗数排盘：输入生辰（时辰必填）+ 性别 + 出生地（可选），返回命宫/身宫、五行局、"
+        "十二宫十四主星与辅佐煞星（左辅右弼/文昌文曲/天魁天钺/禄存擎羊陀罗/火星铃星）布局、"
         "四化落宫、大限方向。紫微模块专用。时辰是硬依赖——缺时辰无法定命宫，将报错，"
-        "此时应降级改用 BaziPaipan。命盘结构为 tool 定盘结果，星曜象义/三方四正/四化的解读由模型依 reference 完成。"
+        "此时应降级改用 BaziPaipan。传 birthplace 会先做真太阳时校正再定时辰，与 BaziPaipan 同一份"
+        "经度表同一套算法；双盘印证时两边传同一个出生地即可保证口径一致。"
+        "命盘结构为 tool 定盘结果，星曜象义/三方四正/四化的解读由模型依 reference 完成。"
     ),
     schema={
         "type": "object",
@@ -289,12 +328,16 @@ def GAN_YINYANG_yang(gan):
             "datetime": {"type": "string", "description": "生辰，必须含时辰，如 '1990-05-20 14:30'"},
             "gender": {"type": "string", "enum": ["male", "female"], "description": "性别，定大限方向"},
             "is_leap_month": {"type": "boolean"},
+            "birthplace": {
+                "type": "string",
+                "description": "出生地（如 '乌鲁木齐'/'吉林省白山市'），用于真太阳时校正；缺则按钟表时间定时辰",
+            },
         },
         "required": ["calendar", "datetime"],
     },
 )
 async def ziwei_paipan(calendar: str, datetime: str, gender: str = None,
-                       is_leap_month: bool = False) -> "ToolResult":
+                       is_leap_month: bool = False, birthplace: str = None) -> "ToolResult":
     """紫微排盘工具入口（纯本地计算）。"""
     if calendar not in ("solar", "lunar"):
         return ToolResult.error("ZiweiPaipan 失败: calendar 必须为 solar 或 lunar")
@@ -311,7 +354,7 @@ async def ziwei_paipan(calendar: str, datetime: str, gender: str = None,
             "或按降级红线改用典籍 + LLM 推理兜底。"
         )
     try:
-        chart = compute_ziwei(calendar, datetime, gender, bool(is_leap_month))
+        chart = compute_ziwei(calendar, datetime, gender, bool(is_leap_month), birthplace)
     except Exception as exc:  # noqa: BLE001
         return ToolResult.error(f"ZiweiPaipan 失败: 排盘计算异常: {exc}")
     return ToolResult.text(json.dumps(chart, ensure_ascii=False))

@@ -36,12 +36,12 @@ metadata:
    - **A｜有代码执行能力时（首选，更快更准）**：用 `tools/` 下的确定性计算引擎，通过 `tools/cli.py` 调用（**唯一入口**，4 个工具文件本身是框架 `@tool` 格式，不能直接 `python3 bazi_paipan.py` 跑）：
      ```
      python3 tools/cli.py bazi   --calendar solar --datetime "1992-03-18 09:20" --gender male --birthplace 北京
-     python3 tools/cli.py ziwei  --calendar solar --datetime "1992-03-18 09:20" --gender male   # 时辰必填
+     python3 tools/cli.py ziwei  --calendar solar --datetime "1992-03-18 09:20" --gender male --birthplace 北京   # 时辰必填
      python3 tools/cli.py liuyao --number 618 --timestamp "2026-08-26 14:05:00"
      python3 tools/cli.py taisui --shengxiao 马 --target-year 2026
      ```
      依赖 `sxtwl`（`pip install sxtwl`）。工具只出**排盘结构与候选结论**（`strength`/`yongshen` 均为候选，`is_borderline=True` 的边界命例须由你依全局定性微调）；**取用神定夺、格局层次、解读与共鸣写作一律由你完成，不得把工具 JSON 直接搬进卡片**。
-     **注意**：`bazi` 传 `--birthplace` 会自动做真太阳时校正，而 `ziwei` 不吃出生地、按钟表时间定时辰。**同时要两盘时（如双盘印证），先跑 `bazi` 取 `true_solar_time`，再把校正后的时间喂给 `ziwei`**，否则两盘时辰口径不一致（西部省份或贴近时辰交界的命例会整盘错位）。详见 `references/cross-validation.md` 第七部分。
+     **注意**：`--birthplace` 对 `bazi` 与 `ziwei` **都生效**且共用同一份经度表，做双盘印证时**两条命令传同一个出生地**即可，两盘时辰口径自动一致（两盘 `true_solar_time` 字段应完全相同，核这一句即可确认）。**切勿只给一边传出生地**——那会让八字用校正后时辰、紫微用钟表时辰，西部省份或贴近时辰交界的命例会整盘错位。详见 `references/cross-validation.md` 第七部分。
    - **B｜无沙箱 / 无代码执行 / 工具报错退出非零时（降级兜底）**：一律靠**纯 LLM 推理 + `references/` 典籍表格**完成，节气/立春/农历交界按主流通行法直接定论给确定结果。
    
    两条路的**共同红线**：不得为"求精确"临时另写排盘脚本（要算就走 `tools/cli.py`，要么走 B 推理）；不得因工具不可用就静默跳过某项排盘或含糊其辞；**A 与 B 的产出在卡片上必须长得一样**——卡片正文只出确定结论，不出现"本工具计算得出""按 skill 规则""待权威万年历复核""待流派确认"等元话术或存疑话术。
@@ -68,7 +68,7 @@ metadata:
 |---|---|---|
 | 算命/八字/四柱/命盘/运势/大运/流年 | **A. 八字四柱** | 生日+时辰+性别+出生地 |
 | 五行/缺什么/喜用/开运颜色方位 | **B. 五行喜忌**（依附A） | 同A |
-| 紫微斗数/紫微/命宫/星曜 | **C. 紫微斗数** | 生日+时辰+性别 |
+| 紫微斗数/紫微/命宫/星曜 | **C. 紫微斗数** | 生日+时辰+性别（出生地选填，会做真太阳时校正） |
 | 风水/家居/办公/方位/朝向 | **D. 风水堪舆** | 户型/朝向/关注点（+命主八字更佳） |
 | 解梦/做梦/梦见 | **E. 双重解梦** | 梦境描述+近期心境（生辰可选） |
 | 合婚/配对/姻缘/两人合不合 | **F. 合婚配对** | 双方生日+时辰+性别 |
@@ -184,7 +184,7 @@ metadata:
 
 > 另有独立 `card-renderer/` 文件夹（不与 reference 混放）：`skeleton.html`（**日常生成卡片直接 cp 它 + Edit 内容槽**，含完整 CSS+外壳+占位符）+ `README.md`（完整渲染规格，仅改骨架/配色时读）+ `assets/`（底图/钤印素材库 + manifest）。
 
-> 以及 `tools/` 文件夹（确定性排盘计算引擎，见第零部分铁律 A）：`cli.py`（**唯一调用入口**）+ `bazi_paipan.py`／`ziwei_paipan.py`／`liuyao_qigua.py`／`taisui.py`（框架 `@tool` 格式，不可直接运行）+ `README.md`（工具说明与字段含义）。
+> 以及 `tools/` 文件夹（确定性排盘计算引擎，见第零部分铁律 A）：`cli.py`（**唯一调用入口**）+ `bazi_paipan.py`／`ziwei_paipan.py`／`liuyao_qigua.py`／`taisui.py`（框架 `@tool` 格式，不可直接运行）+ `solar_time.py`（真太阳时校正与城市经度表，八字/紫微共用，保证两盘口径同源）+ `README.md`（工具说明与字段含义）。
 
 ---
 

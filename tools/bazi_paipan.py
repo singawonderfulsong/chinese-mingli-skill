@@ -82,21 +82,28 @@ NAYIN = {
     "庚申": "石榴木", "辛酉": "石榴木", "壬戌": "大海水", "癸亥": "大海水",
 }
 
-# 各城市经度（真太阳时校正用，缺省 120°E 东八区标准）。可按需扩充。
-CITY_LONGITUDE = {
-    "北京": 116.41, "上海": 121.47, "广州": 113.26, "深圳": 114.06,
-    "成都": 104.07, "重庆": 106.55, "杭州": 120.15, "南京": 118.78,
-    "武汉": 114.30, "西安": 108.94, "天津": 117.20, "苏州": 120.58,
-    "郑州": 113.62, "长沙": 112.94, "沈阳": 123.43, "青岛": 120.38,
-    "大连": 121.62, "厦门": 118.08, "昆明": 102.83, "哈尔滨": 126.53,
-    "济南": 117.00, "福州": 119.30, "合肥": 117.28, "石家庄": 114.51,
-    "太原": 112.55, "南昌": 115.89, "贵阳": 106.71, "南宁": 108.37,
-    "兰州": 103.83, "银川": 106.23, "西宁": 101.78, "乌鲁木齐": 87.62,
-    "拉萨": 91.11, "呼和浩特": 111.75, "台北": 121.56, "香港": 114.17,
-    "澳门": 113.55,
-}
+# 真太阳时校正：城市经度表与校正函数都在同目录的 solar_time.py，与 ziwei_paipan.py 共用，
+# 保证两盘经度口径同源（口径不一致会让双盘印证整盘错位，见 references/cross-validation.md 第七部分）。
 
-# <!-- PLACEHOLDER_HELPERS -->
+
+def _load_solar_time():
+    """按路径加载同目录的 solar_time.py。
+
+    不用 `import solar_time`：本文件在框架里可能以任意 __name__ 载入、cli.py 又是 exec 加载，
+    tools/ 不一定在 sys.path 上，按文件路径加载最稳。
+    """
+    import importlib.util
+    import os
+
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "solar_time.py")
+    spec = importlib.util.spec_from_file_location("_mingli_solar_time", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+_SOLAR = _load_solar_time()
+CITY_LONGITUDE = _SOLAR.CITY_LONGITUDE   # 保留原名，供外部引用
 
 # ---- 十神 --------------------------------------------------------------------
 
@@ -312,20 +319,11 @@ def _parse_datetime(s):
 
 
 def _true_solar_correction(hour, minute, birthplace):
-    """真太阳时校正：按经度与 120°E 的时差（每度 4 分钟）粗校。返回 (h,m,note) 或 None。"""
-    if not birthplace:
-        return None
-    lng = None
-    for city, val in CITY_LONGITUDE.items():
-        if city in birthplace:
-            lng = val
-            break
-    if lng is None:
-        return None
-    delta_min = (lng - 120.0) * 4.0   # 经度时差（未含均时差，粗校）
-    total = hour * 60 + minute + delta_min
-    total %= 1440
-    return int(total // 60), int(round(total % 60)), f"按{birthplace}经度{lng}°校正"
+    """真太阳时校正，实现在 solar_time.py（与紫微盘共用同一份经度表与算法）。
+
+    返回 (校正后小时, 校正后分钟, 说明) 或 None（无出生地/查不到经度）。
+    """
+    return _SOLAR.true_solar_correction(hour, minute, birthplace)
 
 
 def _zhi_of_hour(hour):
@@ -344,13 +342,16 @@ def compute_bazi(calendar, dt_str, gender=None, birthplace=None, is_leap_month=F
         lunar_day = sxtwl.fromLunar(y, mth, d, is_leap_month)
         y, mth, d = lunar_day.getSolarYear(), lunar_day.getSolarMonth(), lunar_day.getSolarDay()
 
-    # 真太阳时校正（影响时柱）
+    in_y, in_mth, in_d = y, mth, d   # 入参阳历日期，用于回显（校正可能跨日，排盘与回显要分开）
+
+    # 真太阳时校正（影响时柱；偏西城市在午夜前后会跨日，日柱也要跟着退/进一天）
     tst_note = None
     corr_hour, corr_min = hour, minute
     if has_hour:
-        corr = _true_solar_correction(hour, minute, birthplace)
-        if corr:
-            corr_hour, corr_min, tst_note = corr
+        y, mth, d, corr_hour, corr_min, tst_note = _SOLAR.correct_datetime(
+            y, mth, d, hour, minute, birthplace
+        )
+    crossed_day = (y, mth, d) != (in_y, in_mth, in_d)
 
     day = sxtwl.fromSolar(y, mth, d)
 
@@ -402,8 +403,13 @@ def compute_bazi(calendar, dt_str, gender=None, birthplace=None, is_leap_month=F
     yongshen = _yongshen_candidates(day_gan, month_gz[1], strength)
 
     result = {
-        "solar": f"{y:04d}-{mth:02d}-{d:02d}" + (f" {hour:02d}:{minute:02d}" if has_hour else ""),
-        "true_solar_time": (f"{corr_hour:02d}:{corr_min:02d}（{tst_note}）" if tst_note else None),
+        "solar": f"{in_y:04d}-{in_mth:02d}-{in_d:02d}"
+                 + (f" {hour:02d}:{minute:02d}" if has_hour else ""),
+        "true_solar_time": (
+            f"{corr_hour:02d}:{corr_min:02d}（{tst_note}）"
+            + (f"，已跨日按阳历 {y:04d}-{mth:02d}-{d:02d} 起盘" if crossed_day else "")
+            if tst_note else None
+        ),
         "pillars": pillars_map,
         "day_master": day_gan,
         "day_master_wuxing": GAN_WUXING[day_gan],
