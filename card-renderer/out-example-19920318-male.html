@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>中式命理 · 综合分析立轴（单面·水墨）</title>
+<style>
+:root{
+  --paper:#e9e0cb; --paper-hi:#f2ead6; --paper-lo:#ded3ba;
+  --ink:#2b2620; --ink-2:#4c453a; --ink-3:#6f6552; --ink-4:#948a72;
+  --gold:#a9843c; --gold-hi:#cfa95c; --gold-line:#b9964d;
+  --cinnabar:#9a3324; --seal:#a5382c;
+  --font-title:"FZQingKeBenYueSongS-B-GB","方正清刻本悦宋简体","Songti SC","STSongti","Noto Serif SC",serif;
+  --font-section:"Source Han Serif SC Light","Source Han Serif SC","思源宋体","Noto Serif SC","Songti SC",serif;
+  --font-body:"FZFangSong-Z02S","方正仿宋简体","FangSong","STFangsong","仿宋",serif;
+  --font-en:"Source Han Sans SC Light","思源黑体","Noto Sans SC","PingFang SC","Helvetica Neue",sans-serif;
+  --c-title:#2C2823; --c-text:#4A463F; --c-section-red:#9E2B2B; --c-keyword:#B83232;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{min-height:100vh;padding:30px 14px 60px;
+  background:radial-gradient(130% 90% at 50% 0%,#d5cbb2 0%,#c4b99d 60%,#b4a889 100%);
+  font-family:var(--font-body);-webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;color:var(--c-text);
+  display:flex;justify-content:center;align-items:flex-start;}
+.defs{position:absolute;width:0;height:0;overflow:hidden;}
+.scene{width:392px;max-width:100%;}
+.card{position:relative;width:100%;border-radius:5px;overflow:hidden;background:var(--paper);
+  box-shadow:0 1px 2px rgba(60,48,28,.14),0 24px 60px -26px rgba(60,48,28,.5),0 50px 100px -50px rgba(40,30,15,.55);}
+.grain{position:absolute;inset:0;filter:url(#paperGrain);opacity:.045;mix-blend-mode:multiply;pointer-events:none;z-index:1;}
+.hero{position:relative;height:360px;overflow:hidden;background:linear-gradient(160deg,#efe7d2 0%,var(--paper) 55%,var(--paper-lo) 100%);}
+.hero img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;object-position:center 32%;}
+.hero .fade{position:absolute;left:0;right:0;bottom:-1px;height:150px;background:linear-gradient(180deg,transparent,var(--paper) 92%);}
+.hero .title-wrap{position:absolute;z-index:2;left:38px;right:34px;bottom:22px;}
+.hero.noimg{height:200px;} .hero.noimg .fade{display:none;}
+.body{position:relative;z-index:2;padding:2px 40px 34px;}
+.foot{position:relative;height:230px;overflow:hidden;background:linear-gradient(0deg,#efe7d2 0%,var(--paper) 60%);}
+.foot img{position:absolute;bottom:0;left:0;width:100%;height:100%;object-fit:cover;object-position:center 68%;}
+.foot .fade{position:absolute;left:0;right:0;top:-1px;height:200px;z-index:1;
+  background:linear-gradient(0deg,transparent 0%,rgba(233,224,203,.55) 55%,var(--paper) 90%);}
+.foot.noimg{height:74px;} .foot.noimg .fade{display:none;}
+.frame{position:absolute;inset:13px;border:1px solid rgba(185,150,77,.55);border-radius:2px;z-index:5;pointer-events:none;}
+.frame::before{content:"";position:absolute;inset:4px;border:1px solid rgba(185,150,77,.24);}
+.huiwen{position:absolute;width:26px;height:26px;z-index:6;pointer-events:none;}
+.huiwen.tl{top:9px;left:9px;} .huiwen.tr{top:9px;right:9px;transform:scaleX(-1);}
+.huiwen.bl{bottom:9px;left:9px;transform:scaleY(-1);} .huiwen.br{bottom:9px;right:9px;transform:scale(-1);}
+.seal-img{position:absolute;z-index:6;width:52px;height:52px;object-fit:contain;
+  filter:drop-shadow(0 1px 3px rgba(120,30,20,.3));opacity:.9;pointer-events:none;top:26px;right:26px;transform:rotate(-4deg);}
+.overline{font-family:var(--font-section);font-weight:300;font-size:10.5px;letter-spacing:.42em;color:var(--c-text);padding-left:.42em;margin-bottom:16px;text-shadow:0 1px 0 rgba(255,255,255,.5);}
+.title{font-family:var(--font-title);font-weight:700;font-size:33px;letter-spacing:.06em;color:var(--c-title);line-height:1.26;text-shadow:0 1px 0 rgba(255,255,255,.5);}
+.subtitle{font-family:var(--font-body);font-size:12.5px;letter-spacing:.03em;color:var(--c-text);margin-top:14px;line-height:1.95;text-shadow:0 1px 0 rgba(255,255,255,.4);}
+.stars-line b,p b{font-family:var(--font-body);font-weight:700;color:var(--c-keyword);}
+h2{font-family:var(--font-section);font-weight:300;font-size:13px;letter-spacing:.14em;color:var(--c-section-red);margin:0 0 12px;}
+p{font-family:var(--font-body);font-size:12.5px;line-height:1.95;color:var(--c-text);letter-spacing:.01em;margin-bottom:10px;text-align:justify;}
+.note{font-size:11px;line-height:1.85;color:var(--ink-4);margin-top:6px;text-align:justify;letter-spacing:.01em;}
+.note b,.zg{color:var(--c-keyword);}
+.zg{font-size:10px;font-weight:400;}
+.profile{margin:18px 0 6px;padding:13px 15px;background:rgba(185,150,77,.08);border:1px solid rgba(185,150,77,.30);border-radius:3px;}
+.profile .who{font-family:var(--font-section);font-size:12px;color:var(--c-title);letter-spacing:.03em;line-height:1.85;}
+.profile .who b{color:var(--c-keyword);font-weight:700;}
+.profile .tags{display:flex;flex-wrap:wrap;gap:5px 16px;margin-top:9px;padding-top:9px;border-top:1px dotted rgba(111,101,82,.3);font-size:11.5px;color:var(--c-text);line-height:1.75;}
+.profile .tags span b{color:var(--c-keyword);font-weight:700;}
+.rule{height:1px;border:0;margin:24px 0;background:linear-gradient(90deg,transparent,var(--gold-line) 18%,var(--gold-hi) 50%,var(--gold-line) 82%,transparent);opacity:.5;}
+.sec{margin:22px 0;}
+.lead{font-family:var(--font-section);font-size:14px;line-height:2;color:var(--c-title);letter-spacing:.02em;margin-bottom:12px;}
+.milestones{margin:12px 0;}
+.ms{display:flex;gap:10px;font-size:11.5px;line-height:1.8;padding:5px 0;border-bottom:1px dotted rgba(111,101,82,.3);}
+.ms .t{color:var(--c-keyword);font-weight:700;white-space:nowrap;min-width:60px;}
+.kv{display:flex;justify-content:space-between;font-size:12px;color:var(--c-text);padding:7px 0;border-bottom:1px dotted rgba(111,101,82,.3);}
+.kv b{color:var(--c-title);font-weight:700;}
+.kv.hl b{color:var(--c-keyword);}
+table{width:100%;border-collapse:collapse;font-size:11px;margin:8px 0;table-layout:fixed;}
+th,td{border-bottom:1px solid rgba(111,101,82,.22);padding:6px 5px;text-align:left;line-height:1.55;vertical-align:top;word-break:break-word;}
+th{color:var(--c-section-red);font-weight:400;font-size:10.5px;white-space:nowrap;}
+.pillars{margin:10px 0;}
+.pillars .pr{display:flex;align-items:baseline;gap:10px;padding:7px 0;border-bottom:1px dotted rgba(111,101,82,.3);}
+.pillars .pr.hl{background:rgba(184,68,58,.05);}
+.pillars .pr .col{color:var(--ink-4);font-size:11px;min-width:52px;white-space:nowrap;}
+.pillars .pr .gz{font-family:var(--font-body);font-size:11px;color:var(--c-title);letter-spacing:.08em;min-width:40px;}
+.pillars .pr.hl .gz{color:var(--c-keyword);}
+.pillars .pr .meta{flex:1;font-size:11px;color:var(--c-text);line-height:1.55;}
+.pillars .pr .meta .zg{color:var(--c-keyword);}
+.pillars-group{margin:6px 0 12px;}
+.pillars-group .gh{font-family:var(--font-section);font-size:11.5px;color:var(--c-section-red);letter-spacing:.08em;margin:10px 0 2px;}
+.mk-same{color:#4f7a4d;} .mk-diff{color:#b8443a;} .mk-near{color:#a98a4a;}
+.back-quote{margin-top:8px;}
+.back-quote .line{font-family:var(--font-section);font-size:13px;line-height:2;color:var(--c-title);margin-bottom:12px;letter-spacing:.02em;}
+.back-quote .quote{font-size:12px;line-height:1.95;color:var(--c-text);}
+.back-quote .who{display:block;font-size:10.5px;color:var(--ink-4);margin-top:6px;letter-spacing:.1em;}
+.foot-line{font-size:10.5px;color:var(--ink-4);line-height:1.8;margin-top:16px;text-align:center;letter-spacing:.05em;}
+</style>
+</head>
+<body>
+<svg class="defs" aria-hidden="true">
+  <filter id="paperGrain"><feTurbulence type="fractalNoise" baseFrequency="0.72" numOctaves="3" seed="7" stitchTiles="stitch"/>
+    <feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope="0.6"/></feComponentTransfer>
+    <feComposite operator="in" in2="SourceGraphic"/></filter>
+</svg>
+
+<div class="scene">
+  <div class="card">
+    <div class="grain"></div>
+
+    <div class="hero">
+      <img src="assets/basemaps/egret-water-01.jpg" alt="" onerror="this.style.display='none';this.closest('.hero').classList.add('noimg');">
+      <div class="title-wrap">
+        <div class="overline">中式命理 · 八字四柱</div>
+        <div class="title">一线春水<br>担两团火</div>
+        <div class="subtitle">癸水生卯月，水虽多而不得令；<br>两巳一丁把机会照得极亮，亮的是路，耗的是你自己。</div>
+      </div>
+      <div class="fade"></div>
+    </div>
+
+    <div class="body">
+      <!-- 命主档案：紧接 HERO，命主生辰 + 命盘核心标签 -->
+      <div class="profile">
+        <div class="who">命主 · <b>男</b> · 阳历 1992 年 3 月 18 日 09:20（巳时）· 北京</div>
+        <div class="tags"><span>日主 <b>癸水</b></span><span>月令 <b>卯木</b>（食神当令）</span><span>用神 <b>庚辛金 · 壬癸水</b></span><span>格局 <b>食神生财·财旺身弱</b></span></div>
+      </div>
+
+      <!-- ① 综合分析：1-2 句定论，不含免责句 -->
+      <div class="sec">
+        <h2>综合分析</h2>
+        <p class="lead">你是那种<b>把机会一个个接住、把消耗一声不响自己扛</b>的人：癸水日主生在卯月，水气看着不少却不当令，而时干丁火、双巳藏丙把财星照得极亮——路很宽，只是每条路都要你亲自烧自己去照。这一生的主旋律不是再多接一件事，而是<b>先给自己找到源头</b>，水有来路才流得远。</p>
+      </div>
+      <hr class="rule">
+
+      <!-- ② 专业分析：按命中模块框架逐点组装 .sec 小节，段间可加 <hr class="rule"> -->
+      <div class="sec">
+        <h2>起盘校正</h2>
+        <p>阳历 1992 年 3 月 18 日 09:20，按北京经度校正真太阳时后约 <b>09:06</b>，<b>仍在巳时</b>，时柱不变。</p>
+      </div>
+
+      <div class="sec">
+        <h2>四柱命盘</h2>
+        <div class="pillars">
+          <div class="pr"><span class="col">年柱</span><span class="gz">壬申</span><span class="meta">劫财 · 藏 庚<span class="zg">正印</span> 壬<span class="zg">劫财</span> 戊<span class="zg">正官</span> · 剑锋金</span></div>
+          <div class="pr"><span class="col">月柱</span><span class="gz">癸卯</span><span class="meta">比肩 · 藏 乙<span class="zg">食神</span> · 金箔金</span></div>
+          <div class="pr hl"><span class="col">日柱</span><span class="gz">癸巳</span><span class="meta">日主 · 藏 丙<span class="zg">正财</span> 庚<span class="zg">正印</span> 戊<span class="zg">正官</span> · 长流水</span></div>
+          <div class="pr"><span class="col">时柱</span><span class="gz">丁巳</span><span class="meta">偏财 · 藏 丙<span class="zg">正财</span> 庚<span class="zg">正印</span> 戊<span class="zg">正官</span> · 沙中土</span></div>
+        </div>
+        <p class="note">四柱无空亡。日时两巳并列、丁火透干，财星最旺处正在你自己坐的那一格。</p>
+      </div>
+
+      <div class="sec">
+        <h2>命格总览</h2>
+        <p>你是个<b>眼光准、下手快，却常忘了给自己留后手</b>的人。癸水在卯月不当令，身不算强；可财星（丙丁火）明透又双藏，机会识别力天生比人高一档。走势上是先靠聪明拿到位置，中年后必须换成靠体系与人手放大——一个人烧不动三团火。</p>
+      </div>
+
+      <div class="sec">
+        <h2>日主与身强弱</h2>
+        <p>按《子平真诠》得令、得地、得势三看：月令卯木为食神，泄水而不生身，<b>不得令</b>；日支坐巳、时支又巳，火土当权，<b>不得地</b>；然年柱壬申金水一气、月干癸水并立，同类扎实，<b>得势可观</b>。合计同类力量约 45%，判<b>身弱而近中和的边界</b>——放到生活里就是：你不是撑不住，是撑住的方式全靠意志，一旦连续几周没有真正的空档，效率会断崖式往下掉。</p>
+      </div>
+
+      <div class="sec">
+        <h2>十神与六亲</h2>
+        <p>时干丁火偏财透出、日时两巳藏丙正财，《渊海子平》谓财星明朗者"善识机、能生利"——你对哪里有钱、哪件事值得做，判断往往在别人还在讨论时就有了答案。年支申中庚金正印、双巳藏庚，印星藏而不透：帮助与靠山其实一直在，但需要你主动开口才出现，你偏偏最不擅长开这个口。年月两柱壬癸并见劫财比肩，同辈缘旺，合作与被分薄常常同时来。</p>
+      </div>
+
+      <div class="sec">
+        <h2>五行能量与用神忌神</h2>
+        <div class="kv"><span>五行统计（水/火/金/木/土）</span><b>330 / 220 / 120 / 100 / 30</b></div>
+        <div class="kv hl"><span>喜用</span><b>金（庚辛为先）· 水（壬癸为辅）</b></div>
+        <div class="kv"><span>忌</span><b>火再夺财 · 燥土塞源</b></div>
+        <p>《穷通宝典》癸水卯月条取<b>辛金</b>为用，通例谓"庚辛发水之源"。你命中庚藏三处而不透，金气有而未出——落到具体处：<b>把隐性能力变成显性凭据</b>（资质、作品、可查的业绩）就是你最直接的补金之法。反过来，长期靠临场反应硬扛、把方法留在脑子里不落纸，是耗你最快的一种方式。</p>
+      </div>
+
+      <div class="sec">
+        <h2>格局层次</h2>
+        <p>卯月食神生财、财星明透而印藏不用，属<b>食神生财格、财旺而身略薄</b>的中上格局：赚得到，也留得住一部分，但缺一层稳定的"供给端"。此格最宜借他人之力成事——把执行交出去、自己守在判断位；最忌单打独斗式扩张。</p>
+      </div>
+
+      <div class="sec">
+        <h2>神煞点缀</h2>
+        <p>命带<b>天乙贵人</b>（日干癸见巳，落日、时两柱）。《三命通会》称其"逢之则吉，遇难有解"，说白了是<b>关键时刻总有人替你说句话</b>的运气——但它落在日时柱，意味着这份助力多来自你亲手经营过的近处关系，不是天上掉的。值得留意的是：贵人需要你先让人知道你在做什么。</p>
+      </div>
+
+      <div class="sec">
+        <h2>大运阶段</h2>
+        <div class="milestones">
+          <div class="ms"><span class="t">5岁8月起运</span><span>顺行</span></div>
+          <div class="ms"><span class="t">甲辰 5–15</span><span>木土交杂，早年多靠环境托举</span></div>
+          <div class="ms"><span class="t">乙巳 15–25</span><span>火气渐起，见识与野心一起长，宜打底子</span></div>
+          <div class="ms hl"><span class="t">丙午 25–35</span><span>现行大运。火最盛、机会最多也最耗，重在补金守源</span></div>
+          <div class="ms"><span class="t">丁未 35–45</span><span>燥土当权，宜把经验转成体系、把活交出去</span></div>
+          <div class="ms"><span class="t">戊申 45–55</span><span>申中庚金得地，用神到位，收成与口碑之运</span></div>
+          <div class="ms"><span class="t">己酉 55–65</span><span>酉金纯粹，宜专精、宜带人，压力转缓</span></div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <h2>流年近况</h2>
+        <p>2026 丙午年，火旺与丙午大运同气叠加，是这一轮里<b>机会与消耗同时拉满</b>的一年：容易在势头好时把摊子铺过大。上半年宜谈、宜定方向；<b>入秋申酉金气一起，才是落地签定与补源的好时段</b>。2027 丁未火土仍燥，重心宜转向作息与团队搭建，不宜再加新盘子。2028 戊申见庚金得地，是最顺的一年。</p>
+      </div>
+
+      <div class="sec">
+        <h2>开运锦囊</h2>
+        <p>你的开运意象是<b>"先挖井，再点灯"</b>——不是少接机会，是先把源头修好。<b>忌</b>：连续加码不留缓冲、只靠临场反应、把方法只留在脑子里。<b>宜</b>：考一门有门槛的资质、把做法写成可交付的文档、重要的事先找人分担再启动。<b>时空</b>：方位偏<b>西、西北</b>，色系取<b>银灰、月白、藏青</b>，贵人属相偏<b>猴、鸡、鼠</b>。本周可落地的一件小事：把你最熟的那套做法写成一页文档，交给一个人试着照着做。</p>
+      </div>
+
+      <!-- ③ 观心金句：洞察句 + 1 句有出处引用 + 全卡唯一免责收尾 -->
+      <div class="sec back-quote">
+        <h2>观心</h2>
+        <p class="line">你那点「机会来了不忍心推」的热心，和那点「事后一个人扛完」的沉默，其实是同一条溪的上下游。它不需要变宽，只需要一个稳定的源头——而源头往往不是更努力，是更早说出那句「这件我来不了」。</p>
+        <p class="quote">「凡事豫则立，不豫则废。」<span class="who">——《礼记·中庸》</span></p>
+        <div class="foot-line">命盘描述的是倾向，不是判决；<br>看盘，是为了把选择权拿回自己手里。</div>
+      </div>
+    </div>
+
+    <div class="foot"><div class="fade"></div><img src="assets/basemaps/egret-water-01.jpg" alt="" onerror="this.style.display='none';this.closest('.foot').classList.add('noimg');"></div>
+
+    <div class="frame"></div>
+    <svg class="huiwen tl" viewBox="0 0 26 26" fill="none" stroke="#b9964d" stroke-width="1.1"><path d="M2,10 L2,2 L10,2 M6,10 L6,6 L10,6"/></svg>
+    <svg class="huiwen tr" viewBox="0 0 26 26" fill="none" stroke="#b9964d" stroke-width="1.1"><path d="M2,10 L2,2 L10,2 M6,10 L6,6 L10,6"/></svg>
+    <svg class="huiwen bl" viewBox="0 0 26 26" fill="none" stroke="#b9964d" stroke-width="1.1"><path d="M2,10 L2,2 L10,2 M6,10 L6,6 L10,6"/></svg>
+    <svg class="huiwen br" viewBox="0 0 26 26" fill="none" stroke="#b9964d" stroke-width="1.1"><path d="M2,10 L2,2 L10,2 M6,10 L6,6 L10,6"/></svg>
+    <img class="seal-img" src="assets/elements/seal-fushou.png" alt="">
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "_readme": "点缀元素库(印章/角饰等)。渲染时按报告类型+命盘特征决定是否插入、插入哪枚、锚点位置。seal 类透明底 PNG 可直接贴;若某素材为白底,置 needsMultiply:true 用 mix-blend-mode:multiply 消白底。",
+  "elements": [
+    {
+      "file": "seal-fushou.png",
+      "type": "seal",
+      "label": "福寿闲章(篆书盘条)",
+      "semantic": "通用落款钤印。盖在右上角引首位，寓意福寿康宁,不含吉凶判断,任何报告类型都可盖。",
+      "when": "always",
+      "anchorOptions": ["top-right"],
+      "anchorDefault": "top-right",
+      "size": 52,
+      "transparent": true,
+      "needsMultiply": false,
+      "rotate": "-4deg"
+    }
+  ]
+}
